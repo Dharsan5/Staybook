@@ -1,0 +1,7 @@
+{
+  "appId": "in.staybook.manager.live",
+  "appName": "Staybook Live",
+  "webDir": "www",
+  "server": { "url": "http://127.0.0.1:5173", "cleartext": true },
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false }
+}

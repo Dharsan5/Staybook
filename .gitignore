@@ -1,0 +1,10 @@
+node_modules/
+www/
+private/
+*.db*
+.env*
+*.key
+*.p12
+*.jks
+*.keystore
+Staybook-demo.html

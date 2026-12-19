@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Staybook</string>
+    <string name="title_activity_main">Staybook</string>
+    <string name="package_name">in.staybook.manager</string>
+    <string name="custom_url_scheme">in.staybook.manager</string>
+</resources>

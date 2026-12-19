@@ -1,0 +1,26 @@
+{
+  "name": "staybook-private",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev:android": "node dev-android.mjs",
+    "test": "node build.mjs && node --test test.mjs && node smoke.mjs",
+    "build": "node build.mjs",
+    "android": "npm run build && cap sync android && cap open android",
+    "ios": "npm run build && cap sync ios && cap open ios",
+    "preview": "node build.mjs && node preview.mjs",
+    "check:android": "node check-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}

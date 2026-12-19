@@ -1,0 +1,1 @@
+{"appId":"in.staybook.manager","appName":"Staybook","webDir":"www","server":{"androidScheme":"https","cleartext":false},"android":{"allowMixedContent":false,"webContentsDebuggingEnabled":false},"ios":{"webContentsDebuggingEnabled":false}}
