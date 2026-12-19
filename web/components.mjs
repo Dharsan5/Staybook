@@ -7,9 +7,14 @@ export const money=n=>'₹'+n.toLocaleString('en-IN')
 export function avatar(name,index=0){
  const words=name.trim().split(/\s+/)
  const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ta'):null
- /** @param {string} w */
- const first=w=>segmenter?segmenter.segment(w).containing(0)?.segment??'':Array.from(w)[0]??''
- const letters=(words.length>1?[words[0]??'',words.at(-1)??'']:words).map(first).join('').toUpperCase()
+ /** @param {string} [w] */
+ const first=(w='')=>{
+  if(segmenter){
+   for(const part of segmenter.segment(w))return part.segment
+  }
+  return Array.from(w)[0]??''
+ }
+ const letters=(first(words[0])+(words.length>1?first(words.at(-1)):'')).toUpperCase()
  return `<i aria-hidden="true" class="avatar c${index%4}">${esc(letters)}</i>`
 }
 /** @param {number} used @param {number} total @param {string} label */

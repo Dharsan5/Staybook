@@ -79,3 +79,17 @@ After an interrupted session, check `adb -d reverse --list`. If the previous Sta
 - `npm run test:db` passed all 9 reported checks. The complete `npm test` passed 23 tests, TypeScript checks, render smoke tests and five startup cases.
 - Verified duplicate fictional customer details across owners, denied cross-owner reads and mutations, missing owner context, commit and rollback cleanup, forced RLS, grant restrictions, transactional migration failure, re-run safety and migration history mismatch detection. The pg imports loaded.
 - Real PostgreSQL network and pool behavior, TLS, deployment login privileges, concurrent writers, concurrent migration locks, recovery and data transfer remain unverified. No standalone server was installed, no existing database was migrated, and nothing was deployed or published.
+
+## 2026-12-19 · Strict TypeScript migration
+
+- Verified TypeScript 7.1.2 in local devDependencies. No new packages. Backup at C:\project\Staybook-ts-20261219-165931.
+- Replaced the single-file check with tsconfig.json and single-threaded incremental `npm run typecheck`. New application TypeScript modules are included automatically. The compiler produces no runtime files and does not run on each USB reload.
+- Migrated subscription reconciliation and workspace key parsing to TypeScript, preserving JavaScript imports. Added strict JSDoc checks for web API calls, payment QR input and UI helpers. Remaining JavaScript migration is incremental.
+- Verified that deliberate implicit any, null and amount type errors are caught in isolated tests. Clean type checking, 23 tests, client render checks and five startup simulations passed. Generated web, Android and iOS app.js copies matched.
+- Offline Gradle assembled both Live and Debug APKs. No phone installation or publishing in this pass. Native iOS build and runtime testing still require macOS and Xcode.
+
+## 2026-12-19 · Staybook Live blank screen fix
+
+- USB debugging was unauthorized and the live server was stopped. After the phone owner approved debugging, the dashboard loaded over USB.
+- Added a bundled offline demo to the Live variant only. On startup without a reachable server it shows the dashboard and an offline banner. The demo uses fictional data, resets on reload and reflects the last APK build. Run `npm run dev:android` to rebuild and start live updates.
+- Installed the updated Live APK and verified both offline startup and a live CSS reload on the Samsung. Confirmed the release assets exclude the offline page and the standalone demo output is unchanged. Smoke checks passed. Left the offline dashboard open and stopped the test server.

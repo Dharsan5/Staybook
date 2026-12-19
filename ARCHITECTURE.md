@@ -37,6 +37,14 @@ For a fresh PostgreSQL installation, use the [versioned migrations](DATABASE.md)
 
 The adapter stores an encrypted account snapshot and scopes each transaction to its owner. RLS filters accidental cross-owner queries. The server chooses this context, so RLS does not protect against a compromised application process. Only embedded PGlite has been tested. Before commercial scale, normalize properties, invoices and membership, add migrations and backup restore tests, exercise a real restricted PostgreSQL login and move throttling and sessions to shared storage.
 
+## Gradual TypeScript migration
+
+Run `npm run typecheck` or `npm test`. The compiler uses one thread and saves incremental metadata under node_modules/.cache/staybook. The USB watcher continues to rebuild the JavaScript client independently.
+
+New application TypeScript files use strict checking, exact optional properties and checked index access. Use explicit .ts imports and erasable types for Node 24 backend code. Workspace key parsing, permissions and subscription reconciliation use this approach. The original JavaScript entry points still work.
+
+For web modules, add the .mjs file to tsconfig.json, enable `// @ts-check` and document inputs in JSDoc. The transport, payment URI and UI helpers demonstrate this pattern. Add new runtime web modules to bundle.mjs in dependency order. The bundler does not transpile raw .ts or JSX. Legacy JavaScript outside this opt-in set remains unchecked.
+
 ## Next architecture steps
 
 Keep TypeScript incremental. Expand the typed permission layer into shared command and response types, then move page-specific event handlers out of web/app.mjs. Keep web/model.mjs free of DOM and database calls. Retain the separate browser transport, server authorization, database adapters and vault. The current small bundler expects flat named imports and unique symbols.

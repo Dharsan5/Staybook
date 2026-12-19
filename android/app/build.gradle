@@ -1,5 +1,17 @@
 apply plugin: 'com.android.application'
 
+// Build an independent, demo-only fallback exclusively for the USB variant.
+def liveAssets = layout.buildDirectory.dir('generated/staybookLive')
+def liveFallback = tasks.register('generateLiveFallback', Exec) {
+    workingDir rootProject.file('..')
+    inputs.files(rootProject.file('../build.mjs'), rootProject.file('../bundle.mjs'))
+    inputs.dir(rootProject.file('../web'))
+    inputs.dir(rootProject.file('../vendor'))
+    outputs.file(liveAssets.map { it.file('public/offline.html') })
+    commandLine 'node', 'build.mjs', '--live-fallback'
+}
+tasks.matching { it.name == 'mergeLiveAssets' }.configureEach { dependsOn liveFallback }
+
 android {
     namespace = "in.staybook.manager"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -27,6 +39,7 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+    sourceSets.live.assets.srcDir(liveAssets)
 }
 
 repositories {

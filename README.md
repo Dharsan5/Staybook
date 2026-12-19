@@ -8,6 +8,7 @@ See [Database configuration and migrations](DATABASE.md) for SQLite defaults, Po
 
 | Command | Purpose |
 |---|---|
+| `npm run typecheck` | Check TypeScript and selected JavaScript in a single thread using cached results. |
 | `npm run dev:android` | Start the separate Staybook Live demo on one USB-authorized Android phone. Save files under web/ to reload. Ctrl+C stops the server. |
 | `npm run preview` | Open http://127.0.0.1:4174/welcome for the public site or / for the demo. |
 | `npm run pilot` | Open http://127.0.0.1:4173/welcome for a temporary server with registration. All records disappear on shutdown. Use fictional details only. |
