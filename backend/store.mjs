@@ -1,8 +1,8 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes,createCipheriv,createDecipheriv} from 'node:crypto'
 import {blank,apply} from '../web/model.mjs'
-const tables=['rooms','people','payments','issues']
-const identity=(table,x)=>table==='rooms'?x.room:table==='payments'?x.id+':'+x.month:x.id
+const tables=['rooms','people','payments','issues','entries']
+const identity=(table,x)=>table==='entries'?x.ref:table==='rooms'?x.room:table==='payments'?x.id+':'+x.month:x.id
 export function store(file,secret){
  if(!/^[0-9a-f]{64}$/.test(secret||''))throw Error('Missing 32-byte STAYBOOK_KEY (hex)')
  const key=Buffer.from(secret,'hex')
