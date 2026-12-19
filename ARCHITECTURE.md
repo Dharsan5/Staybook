@@ -6,35 +6,44 @@ The private Staybook screenshot and prior workflow guided the purple navigation,
 
 | Layer | Source | Responsibility |
 |---|---|---|
-| Presentation | web/app.mjs, style.css, locale.mjs, art.mjs | Screens, dialogs, language, responsive layout, user events |
+| Presentation | web/app.mjs, web/components.mjs, style.css, locale.mjs, art.mjs | Screens, dialogs, language, responsive layout, user events |
 | Domain | web/model.mjs | Commands, input allowlists, occupancy rules, full monthly charges, state transitions |
 | Payment intent | web/payment.mjs, vendor | Encode locally with no third-party QR service |
 | Platform | capacitor.config.json, build.mjs | Package web assets for platform WebViews and generate a standalone demo |
-| HTTP boundary | server.mjs | Static allowlist, origin checks, size limits, authenticated read and command endpoints |
+| HTTP boundary | web/api.mjs, server.mjs | Static allowlist, origin checks, size limits, authenticated read and command endpoints |
 | Identity | backend/auth.mjs, setup.mjs | Local onboarding, password hashing, TOTP, throttling and sessions |
-| Persistence | backend/store.mjs | Owner-scoped SQL, transactions and authenticated encryption |
+| Permissions | backend/policy.ts, backend/workspace.mjs | Role allowlists, property selection and response filtering |
+| Persistence | backend/database.mjs, backend/store.mjs, backend/postgres.mjs, backend/vault.mjs | Owner-scoped SQL, transactions and authenticated encryption |
 
-Capacitor keeps mobile and web behavior aligned while leaving the option to add native features later. The client is bundled locally, without a remotely loaded site or privileged plugins. The simple build combines the listed modules, which currently use single-line named imports. Switch to a standard module bundler before expanding the module graph. No client check grants access. Both the disposable demo and server use the same commands. The server independently validates every submitted command.
+Capacitor keeps mobile and web behavior aligned while leaving the option to add native features later. The client is bundled locally, with a local print plugin for receipt text. The separate Live build alone loads the development server. The simple build combines the listed modules, which currently use single-line named imports. Switch to a standard module bundler before expanding the module graph. No client check grants access. Both the disposable demo and server use the same commands. The server independently validates every submitted command.
 
 ## Data flow and isolation
 
 POST /api/login accepts a handle, passphrase and TOTP code. POST /api/read returns the authenticated owner's snapshot. POST /api/change accepts a revision and one command. POST /api/logout revokes the presented bearer. Credentials and command bodies are never placed in API URLs. Session tokens exist in client memory only. A server restart clears sessions. No localStorage, IndexedDB, cookies or service worker cache.
 
-The authenticated handle determines the owner for every query. Clients cannot choose another owner. There is one property per owner. Residents are records within that property, never independent principals. All residents of an owner are visible to that owner. A future resident portal needs individual accounts, finer access rules and a new response model before it can be enabled.
+The server resolves the actor from a session. A workspace key identifies an owner and property. Access is checked on every read and again inside each locked update. Only the owner can grant or revoke roles for an existing username. A shared workspace never includes other property snapshots. Managers get operational data. Staff get complaints and bed references. Tenants get their own resident, payment, deposit and complaint data while checked in. Authorization is also required for actions. A revoked user may retain previously rendered information until refresh or session expiry.
 
-Writes begin an immediate transaction, load the scoped snapshot, check its revision, validate the command, update changed records and commit. Any failure rolls back. A stale client must close its dialog and refresh before retrying. One owner and resident and month combination can have only one payment record. Room and bed allocation checks run inside the transaction.
+SQLite uses BEGIN IMMEDIATE. PostgreSQL locks the account row before checking scope and revision. One resident/month record contains individual payment parts. Prior full-payment records without an amount are treated as fully paid. Only the current month gets new deposit, refund or expense entries.
 
-## Why SQLite for this phase
+## Storage choices
 
-The database lives on the server, shared by all three clients. Five strict tables store owners, rooms, people, payments and issues. Each child has an owner foreign key and a composite owner and record primary key. Values are bound parameters. Record contents are encrypted with AES-256-GCM using fresh 96-bit nonces and owner, table and identifier context. The profile and TOTP seed are also encrypted. Passwords use per-account salts and scrypt with N=131072, r=8 and p=1. The server key comes from the environment.
+The database lives on the server, shared by all three clients. Six strict tables store owners, rooms, people, payments, issues and financial entries. The encrypted profile stores additional property snapshots, team grants and subscription records. Each child has an owner foreign key and a composite owner and record primary key. Values are bound parameters. Record contents are encrypted with AES-256-GCM using fresh 96-bit nonces and owner, table and identifier context. The profile and TOTP seed are also encrypted. Passwords use per-account salts and scrypt with N=131072, r=8 and p=1. The server key comes from the environment.
 
 SQLite makes a small single-process private pilot possible without paid hosting or device-to-device replication. Security also depends on the application and host. This is not whole-file encryption. Owner handles, password hashes, salts, replay counters, room identifiers, payment record identifiers including month, relationships and counts remain visible. An attacker controlling the server process can access decrypted data. Use private disk permissions, full-disk encryption, a separate managed key and encrypted backups.
 
-SQLite serializes writers. Snapshot reads and synchronous database work scale with property size. Before a multi-server launch or heavy concurrent use, migrate to managed PostgreSQL with owner and property keys, normalized lease and invoice tables, constraints, row-level security, a least-privileged application role and shared session and rate-limit services. Test the migration and restore before switching. SQLite has no database-enforced row-level policies here.
+SQLite serializes writers. Snapshot reads and synchronous database work scale with property size. SQLite has no database-enforced row-level policies.
+
+For a fresh PostgreSQL installation, use the [versioned migrations](DATABASE.md) and grant membership of staybook_runtime to a dedicated login without superuser, ownership or BYPASSRLS. Supply STAYBOOK_DATABASE_URL as a protected PostgreSQL URL without query parameters. The pg pool requires a trusted TLS certificate. Keep STAYBOOK_KEY separate. No existing SQLite data is imported or changed. Unset the URL to use SQLite.
+
+The adapter stores an encrypted account snapshot and scopes each transaction to its owner. RLS filters accidental cross-owner queries. The server chooses this context, so RLS does not protect against a compromised application process. Only embedded PGlite has been tested. Before commercial scale, normalize properties, invoices and membership, add migrations and backup restore tests, exercise a real restricted PostgreSQL login and move throttling and sessions to shared storage.
+
+## Next architecture steps
+
+Keep TypeScript incremental. Expand the typed permission layer into shared command and response types, then move page-specific event handlers out of web/app.mjs. Keep web/model.mjs free of DOM and database calls. Retain the separate browser transport, server authorization, database adapters and vault. The current small bundler expects flat named imports and unique symbols.
 
 ## Security boundaries
 
-- Local setup only, no public registration. Sessions use random 256-bit bearer tokens, server-side digests, 15-minute idle and eight-hour absolute limits. Codes are single-use, checked within one adjacent 30-second step. The client also clears its session after 15 minutes without API activity. Network failure during logout can leave the old server session active until expiry.
+- Local setup and optional two-step registration. Enrollment is rate limited, expires in five minutes and consumes the verification code. Sessions use random 256-bit bearer tokens, server-side digests, 15-minute idle and eight-hour absolute limits. Codes are single-use, checked within one adjacent 30-second step. The client also clears its session after 15 minutes without API activity. Network failure during logout can leave the old server session active until expiry.
 - Login attempts have in-memory account and network limits and a two-hash concurrency cap. A reverse proxy makes network limits shared across clients. This can cause lockouts and is not distributed abuse protection.
 - Local development uses loopback HTTP only. Remote origins require HTTPS configuration and trusted TLS termination. Native origins are restricted to capacitor://localhost and https://localhost. CORS is a browser control. Bearer validation is still required. The server serves an explicit set of files and sends no-store, referrer, CSP and MIME protections.
 - Inputs use narrow field lists and bounded formats. Complaint categories avoid unrestricted text. The app has no upload endpoint. No validation can stop a user from deliberately misusing allowed fields. Never enter government identifiers.

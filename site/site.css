@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;color:#221837;background:#faf9ff;font:16px/1.6 system-ui,sans-serif}
+main,header,footer{width:min(90%,1150px);margin:auto}
+header,.row{display:flex;align-items:center;gap:20px;justify-content:space-between}
+header{padding:22px 0;flex-wrap:wrap}
+header strong{font-size:25px;letter-spacing:-1px;margin-right:auto}
+header strong span,.action{background:#6235d7;border-radius:12px;color:white;padding:10px 18px}
+header strong span{padding:3px 10px}
+a{text-decoration:none;color:#4c2aab;font-weight:650;display:inline-block}
+a:hover{filter:brightness(.85);text-decoration:underline}
+.hero,.features{display:grid;gap:32px;align-items:center;grid-template-columns:1.3fr 1fr;padding:8vh 0}
+.hero{background:radial-gradient(ellipse at 75% 54%,#e1d5ff,transparent 48%)}
+h1,h2,b{font-size:clamp(40px,5.1vw,72px);line-height:1.08;letter-spacing:-.055em;margin:18px 0}
+em,.eyebrow{color:#663adb;font-style:normal}
+.eyebrow{font-size:13px;font-weight:750;letter-spacing:.13em}
+p,small,footer{color:#635b74}
+.hero p{max-width:480px;margin:16px 0 26px}
+small{display:block;margin:10px 0}
+article{padding:clamp(18px,3vw,40px);border-radius:26px;box-shadow:0 22px 60px #42248720;background:white;border:1px solid #eee7ff}
+article p{margin:22px 0 0!important}
+b{display:block;font-size:44px;margin:4px 0 26px;color:#5830c2}
+progress{width:100%;height:12px;accent-color:#693fe5;margin-bottom:14px}
+.row{gap:6px;font-size:14px;padding:8px 0}
+mark,i{font-style:normal;font-weight:600;background:#eeebff;color:#5934bf;padding:4px 8px;border-radius:12px}
+i{background:#ddf7eb;color:#176345}
+.features{grid-template-columns:repeat(3,1fr);align-items:start;border-top:1px solid #dfdaed;padding:40px 0}
+.features strong{font-size:19px}
+#plans,footer{padding:38px 0}
+h2{font-size:clamp(30px,4vw,48px)}
+footer{font-size:14px}
+@media(max-width:780px){.hero,.features{grid-template-columns:1fr;padding:25px 0;gap:18px}header{gap:10px;font-size:13px}header strong{font-size:20px}.action{padding:10px}.row{font-size:12px}}

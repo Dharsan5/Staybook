@@ -83,15 +83,17 @@ try {
   if (adb('reverse', '--list').split('\n').some(line => line.split(/\s+/)[1] === socket)) {
     throw Error(socket + ' is already reversed. Check adb -d reverse --list before removing a stale mapping.')
   }
-  console.log('Building Staybook Live offline…')
-  const windows = process.platform === 'win32'
-  const flags = ['--offline', '--no-daemon', '--no-parallel', '--max-workers=1',
-    '-Dorg.gradle.jvmargs=-Xmx1024m -XX:+UseSerialGC', '-q', ':app:assembleLive']
-  if (windows) {
-    execFileSync('cmd.exe', ['/d','/s','/c','gradlew.bat ' + flags.map(f => '"' + f + '"').join(' ')],
-      {cwd:'android', stdio:'inherit', windowsVerbatimArguments:true})
-  } else {
-    execFileSync('./gradlew', flags, {cwd:'android', stdio:'inherit'})
+  if (!process.argv.includes('--reuse-apk')) {
+    console.log('Building Staybook Live offline…')
+    const windows = process.platform === 'win32'
+    const flags = ['--offline', '--no-daemon', '--no-parallel', '--max-workers=1',
+      '-Dorg.gradle.jvmargs=-Xmx1024m -XX:+UseSerialGC', '-q', ':app:assembleLive']
+    if (windows) {
+      execFileSync('cmd.exe', ['/d','/s','/c','gradlew.bat ' + flags.map(f => '"' + f + '"').join(' ')],
+        {cwd:'android', stdio:'inherit', windowsVerbatimArguments:true})
+    } else {
+      execFileSync('./gradlew', flags, {cwd:'android', stdio:'inherit'})
+    }
   }
   console.log(adb('install', '-r', 'android/app/build/outputs/apk/live/app-live.apk'))
   rebuild()

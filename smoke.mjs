@@ -6,7 +6,7 @@ const listeners={},root={},rows={},dialog={addEventListener(){},showModal(){this
 const document={documentElement:{},addEventListener:(k,f)=>listeners[k]=f,querySelector:s=>({'#root':root,dialog,'#rows':rows}[s])}
 const window={scrollTo(){},addEventListener(){}}
 const src=readFileSync('Staybook-demo.html','utf8').split('<script>')[1].split('</script>')[0]
-vm.runInNewContext(src,{document,window,crypto})
+vm.runInNewContext(src,{document,window,crypto,clearTimeout,setTimeout})
 const click=async(a,id='')=>{
  listeners.click({target:{closest:()=>({dataset:{a,id}})}})
  await new Promise(r=>setImmediate(r))
@@ -15,6 +15,15 @@ assert.match(root.innerHTML,/93,000/)
 assert.match(rows.innerHTML,/Kavya/)
 await click('pay','1')
 assert.match(dialog.innerHTML,/verified/)
+assert.match(dialog.innerHTML,/name="amount"/)
+await click('receipt','7')
+assert.match(dialog.innerHTML,/Print \/ Save PDF/)
+await click('move','1')
+assert.match(dialog.innerHTML,/107-C/)
+await click('year')
+assert.match(dialog.innerHTML,/Net rent/)
+await click('properties')
+assert.match(dialog.innerHTML,/Add property/)
 await click('close')
 await click('lang')
 assert.match(root.innerHTML,/வாடகை/)

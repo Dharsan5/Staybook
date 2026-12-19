@@ -42,3 +42,35 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return config
     }
 }
+
+final class StaybookController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(StaybookPrint())
+    }
+}
+
+@objc(StaybookPrint)
+public class StaybookPrint: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "StaybookPrint"
+    public let jsName = "StaybookPrint"
+    public let pluginMethods = [CAPPluginMethod(name: "receipt", returnType: CAPPluginReturnPromise)]
+
+    @objc func receipt(_ call: CAPPluginCall) {
+        guard let text = call.getString("text"), text.count <= 32000 else {
+            call.reject("Invalid receipt")
+            return
+        }
+        DispatchQueue.main.async {
+            guard let view = self.bridge?.viewController?.view, UIPrintInteractionController.isPrintingAvailable else {
+                call.reject("Printing unavailable")
+                return
+            }
+            let controller = UIPrintInteractionController.shared
+            controller.printFormatter = UISimpleTextPrintFormatter(text: "Staybook\n\n" + text)
+            let shown = controller.present(from: view.bounds, in: view, animated: true) { _, _, _ in
+                controller.printFormatter = nil
+            }
+            if shown { call.resolve() } else { call.reject("Printing unavailable") }
+        }
+    }
+}

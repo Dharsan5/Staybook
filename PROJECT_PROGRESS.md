@@ -28,6 +28,54 @@ After an interrupted session, check `adb -d reverse --list`. If the previous Sta
 - `npm test` passed all seven tests and the render and startup smoke checks. Production web outputs and demo matched the backup byte for byte.
 - One Gradle invocation had a temporary socket bind failure. A retry succeeded. An SDK XML version warning was non-blocking.
 
-### Remaining work
+## 2026-12-19 · UI, architecture and product pilot
 
-Phase 2 is the requested UI and accessibility work. Phase 3 is architecture review and gradual modularization. Product, backend, security and release milestones remain pending. No later phase started.
+**Status** — Local pilot verified on Windows and one Android phone. Commercial launch remains pending. No credentials were changed, money collected, messages sent, code pushed or services deployed. The temporary servers and USB mapping were stopped. The original Android package was left installed and unchanged.
+
+**Backup** — C:\project\Staybook-phase2-20261219-163954 contains the earlier web and backend sources, manifests for npm, documentation, generated web files and the affected native sources and assets. It is a source backup. It does not back up a customer database.
+
+### Phase 2 · Interface
+
+- Purple dashboard, occupancy and vacancy counts, horizontal grapheme-aware initials, search and filters on all four pages, room utilization bars, vacant bed assignment and moves.
+- Payment balance, partial confirmations, receipts, expense and deposit forms, maintenance queue, empty states, keyboard focus, busy indicators and English and Tamil copy.
+- Inspected the English and Tamil dashboard, room layout, rent rows and receipt on a Samsung SM-M315F running Android API 31. Android print preview opened and was cancelled. No paper or PDF file was produced. Small-screen, tablet, desktop browser, screen-reader and iOS checks remain incomplete.
+
+### Phase 3 · Architecture
+
+- Extracted web/components.mjs, web/api.mjs and backend/vault.mjs. Added backend/policy.ts for action permissions, backend/workspace.mjs for object access and response filtering, and backend/database.mjs for the PostgreSQL adapter. See ARCHITECTURE.md.
+- Approved additions are pg, TypeScript and @electric-sql/pglite. The mobile app continues to use the shared web bundle. The UI controller still contains event and rendering code for several screens.
+- Applied the per-request access check guidance in the [OWASP authorization guide](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html). PostgreSQL policies use a restricted role and a transaction-local owner setting. See [PostgreSQL row security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html). Independent security testing remains necessary.
+
+### Phase 4 · Identity and properties
+
+- Opt-in registration requires an authenticator code. The signup code is consumed. Login uses the existing password and TOTP controls. The disposable `npm run pilot` workspace enables enrollment on loopback without modifying private/stay.db.
+- Owners can create properties, grant existing accounts scoped roles and revoke access. Each property has separate data. Share a property key privately after verifying the recipient. A tenant must be tied to an active resident. Staff receive only operational complaint and bed data. Managers cannot grant access.
+- SQLite stays the default. The PostgreSQL schema and adapter use encrypted snapshots. Embedded PGlite tests covered row security, transactions and authentication. A standalone PostgreSQL server, TLS, connection pooling, production migration and restore have not been verified.
+
+### Phase 5 · Operations and revenue
+
+- Check-in, checkout, bed moves, current and historical bills, partial rent, refunds of security deposits, expenses and monthly and yearly reports. The full check-in and checkout month rule is preserved. Rent totals use bill month. Expenses use posting month.
+- UPI QR supports a selected amount. Payment confirmation stays manual. WhatsApp opens a draft only after an explicit action in authenticated mode. No external messages or payments were tested. Receipts use browser or platform print services. PDF export depends on the device.
+- Owners can record a Pilot or Portfolio preference. The local operator tool subscriptions.mjs can reconcile an already verified monthly payment and report annual revenue per owner. Duplicate months are rejected. No paid plan pricing, automated charging, entitlement limits, recurring gateway, refunds for rent or tax invoicing were configured.
+- Local marketing page at /welcome. `npm run preview` uses port 4174. `npm run pilot` uses port 4173. Neither is public.
+
+### Phase 6 · Verification and release
+
+- `npm test` passed strict TypeScript checking, 14 tests, screen smoke checks and five simulated startup cases. Both local servers returned their landing page, stylesheet, app and demo routes. Verified that only the disposable pilot enables registration by default.
+- `npm run prepare:mobile` refreshed both projects. Offline Gradle successfully built live, debug, unsigned release APKs and the release AAB. Inspected the embedded config in all four outputs. Only Live uses port 5173. These artifacts are demo-only without an API origin.
+- Outputs are under android/app/build/outputs/apk and android/app/build/outputs/bundle/release. The Android signing key and store publishing are untouched. iOS assets and a native receipt print handler are prepared. Swift compilation, printing, simulator testing and signing require a Mac with Xcode.
+
+### Remaining before commercial use
+
+1. Test a dedicated PostgreSQL installation with a restricted login, migrations and restored backups. Validate multi-user load, key management, audit history, retention, corrections and account recovery.
+2. Verify the authenticated app against a trusted HTTPS staging service. Complete external security, privacy, accessibility and bilingual device reviews. Keep fictional data until these checks pass.
+3. Decide prices, plan entitlements and payment provider. Obtain explicit authorization before live integrations, external communications or charges.
+4. Test iOS, validate signed builds, review store assets, signing and distribution. Publication and deployment require separate authorization.
+
+## 2026-12-19 · Database follow-up
+
+- Verified local pg 8.23.1 in dependencies and @electric-sql/pglite 0.6.3 in devDependencies. No additional packages were installed. Lockfile unchanged. Backup at C:\project\Staybook-db-20261219-165636.
+- Kept SQLite as default. Extracted the PostgreSQL adapter and added a common repository, explicit versioned migration runner and restrictive RLS policy. See [DATABASE.md](DATABASE.md).
+- `npm run test:db` passed all 9 reported checks. The complete `npm test` passed 23 tests, TypeScript checks, render smoke tests and five startup cases.
+- Verified duplicate fictional customer details across owners, denied cross-owner reads and mutations, missing owner context, commit and rollback cleanup, forced RLS, grant restrictions, transactional migration failure, re-run safety and migration history mismatch detection. The pg imports loaded.
+- Real PostgreSQL network and pool behavior, TLS, deployment login privileges, concurrent writers, concurrent migration locks, recovery and data transfer remain unverified. No standalone server was installed, no existing database was migrated, and nothing was deployed or published.

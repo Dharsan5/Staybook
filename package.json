@@ -6,9 +6,14 @@
     "node": ">=24"
   },
   "scripts": {
+    "test:db": "node --test database.test.mjs",
+    "db:migrate": "node backend/migrate.mjs",
+    "pilot": "node build.mjs && node pilot.mjs",
     "start": "node server.mjs",
     "dev:android": "node dev-android.mjs",
-    "test": "node build.mjs && node --test test.mjs && node smoke.mjs",
+    "typecheck": "tsc --project tsconfig.json --singleThreaded",
+    "test": "npm run typecheck && node build.mjs && node --test --test-concurrency=1 test.mjs workflows.test.mjs database.test.mjs && node smoke.mjs",
+    "prepare:mobile": "node build.mjs && node mobile.mjs",
     "build": "node build.mjs",
     "android": "npm run build && cap sync android && cap open android",
     "ios": "npm run build && cap sync ios && cap open ios",
