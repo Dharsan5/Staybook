@@ -8,13 +8,16 @@
   "scripts": {
     "test:db": "node --test database.test.mjs",
     "db:migrate": "node backend/migrate.mjs",
-    "pilot": "node build.mjs && node pilot.mjs",
+    "pilot": "npm run build && node pilot.mjs",
     "start": "node server.mjs",
     "dev:android": "node dev-android.mjs",
     "typecheck": "tsc --project tsconfig.json --singleThreaded",
-    "test": "npm run typecheck && node build.mjs && node --test --test-concurrency=1 test.mjs workflows.test.mjs database.test.mjs && node smoke.mjs",
+    "test": "npm run typecheck && npm run build && node --test --test-concurrency=1 test.mjs workflows.test.mjs database.test.mjs nightly.test.mjs transfer.test.mjs api.test.mjs checkout.test.mjs account.test.mjs operations.test.mjs admin/render.test.mjs && node smoke.mjs",
     "prepare:mobile": "node build.mjs && node mobile.mjs",
-    "build": "node build.mjs",
+    "build": "node build.mjs && node admin/build.mjs",
+    "admin": "node admin/build.mjs",
+    "test:admin": "npm run admin && node --test admin/journey.test.mjs",
+    "format:check": "prettier --check admin operations.test.mjs backend/trips.ts backend/operations.ts backend/reminders.ts backend/calendar.ts backend/support.ts backend/report.ts backend/search.ts backend/gallery.ts backend/account.ts account.test.mjs backend/stay.ts backend/gateway.mjs backend/nightly.mjs backend/transactions.mjs backend/feedback.mjs backend/checkout.mjs backend/import-sqlite.mjs api.test.mjs checkout.test.mjs transfer.test.mjs postgres.test.mjs nightly.test.mjs",
     "android": "npm run build && cap sync android && cap open android",
     "ios": "npm run build && cap sync ios && cap open ios",
     "preview": "node build.mjs && node preview.mjs",
@@ -29,6 +32,14 @@
   "devDependencies": {
     "@capacitor/cli": "^8.0.0",
     "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "^7.1.2"
   }
 }

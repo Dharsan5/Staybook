@@ -15,3 +15,10 @@ export function vault(secret){
  }
  return {seal,open}
 }
+export function privateText(secret){
+ const {seal,open}=vault(secret)
+ return {
+  encode:(context,text)=>seal(context,text).toString('base64'),
+  decode:(context,text)=>open(context,Buffer.from(text,'base64')),
+ }
+}

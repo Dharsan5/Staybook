@@ -1,0 +1,15 @@
+**
+!package*.json
+!backend/**
+!web/**
+!admin/**
+!site/**
+!vendor/**
+!build.mjs
+!bundle.mjs
+!server.mjs
+!tsconfig.json
+**/.env*
+**/*.key
+**/*.db*
+**/node_modules

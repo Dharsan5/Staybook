@@ -61,7 +61,7 @@ test('PGlite database and migration checks',async t=>{
   assert.deepEqual(state,{accounts:null,history:null})
  })
  await t.test('fresh migrations apply once and enforce forced RLS',async()=>{
-  assert.equal((await migrate(db)).length,2)
+  assert.equal((await migrate(db)).length,10)
   assert.deepEqual(await migrate(db),[])
   const {rows}=await db.query("SELECT relrowsecurity,relforcerowsecurity FROM pg_class WHERE oid='staybook.accounts'::regclass")
   assert.deepEqual(rows,[{relrowsecurity:true,relforcerowsecurity:true}])

@@ -8,3 +8,7 @@ private/
 *.jks
 *.keystore
 Staybook-demo.html
+
+.agents/skills/
+!.env.example
+admin/dist/

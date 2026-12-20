@@ -1,3 +1,7 @@
+# Staybook development workspace
+
+Start with [the new client and setup](docs/TESTING.md), [delivery status](docs/PROJECT_CHECKLIST.md), [nightly booking architecture](docs/ARCHITECTURE.md) and [release gates](docs/DEPLOYMENT.md). The original pilot guide below describes the existing monthly PG product. Flutter lives under mobile. Keep the root Capacitor apps for existing workflows. Run npm run build before using the new /admin route.
+
 # Staybook • Private pilot
 
 Staybook runs on web, Android and iOS. This workspace is a local pilot with no hosted service, store signing or live payment collection.

@@ -1,0 +1,1879 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Staybook nightly inventory",
+  "version": "1.0.0",
+  "description": "Send the server origin in Origin. Prices in INR paise. Calendar dates in India. Guest request UUID is idempotent per account. Registration and test checkout are optional."
+ },
+ "components": {
+  "securitySchemes": {
+   "session": {
+    "type": "http",
+    "scheme": "bearer"
+   },
+   "webhook": {
+    "type": "apiKey",
+    "name": "X-Razorpay-Signature",
+    "in": "header"
+   }
+  }
+ },
+ "security": [
+  {
+   "session": []
+  }
+ ],
+ "paths": {
+  "/api/v1/search": {
+   "post": {
+    "operationId": "search",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "query",
+         "guests",
+         "sort",
+         "page"
+        ],
+        "properties": {
+         "query": {
+          "type": "string",
+          "maxLength": 64
+         },
+         "guests": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+         },
+         "sort": {
+          "type": "string",
+          "enum": [
+           "name",
+           "price"
+          ]
+         },
+         "page": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+         },
+         "arrival": {
+          "type": "string",
+          "format": "date"
+         },
+         "departure": {
+          "type": "string",
+          "format": "date"
+         },
+         "maxRate": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 100000000
+         }
+        },
+        "dependentRequired": {
+         "arrival": [
+          "departure"
+         ],
+         "departure": [
+          "arrival"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Available public items with ordered gallery, pagination flag more and up to four city suggestions. Dates are exclusive of departure. maxRate is inclusive per night."
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/quote": {
+   "post": {
+    "operationId": "quote",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "arrival",
+         "departure",
+         "guests"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "arrival": {
+          "type": "string",
+          "format": "date"
+         },
+         "departure": {
+          "type": "string",
+          "format": "date"
+         },
+         "guests": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "nights, rate, payable"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/hold": {
+   "post": {
+    "operationId": "hold",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "arrival",
+         "departure",
+         "guests",
+         "request",
+         "rate"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "arrival": {
+          "type": "string",
+          "format": "date"
+         },
+         "departure": {
+          "type": "string",
+          "format": "date"
+         },
+         "guests": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+         },
+         "request": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "rate": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 100000000
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Reservation and expiry in epoch milliseconds"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/trips": {
+   "post": {
+    "operationId": "trips",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Guest items with booking and settlement status"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/arrivals": {
+   "post": {
+    "operationId": "arrivals",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/confirm": {
+   "post": {
+    "operationId": "confirm",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/cancel": {
+   "post": {
+    "operationId": "cancel",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/saved": {
+   "post": {
+    "operationId": "saved",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/favorite": {
+   "post": {
+    "operationId": "favorite",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "saved"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "saved": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/submit": {
+   "post": {
+    "operationId": "submit",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "title",
+         "room",
+         "city",
+         "photo",
+         "amenities",
+         "capacity",
+         "rate"
+        ],
+        "properties": {
+         "title": {
+          "type": "string",
+          "maxLength": 64
+         },
+         "room": {
+          "type": "string",
+          "maxLength": 32
+         },
+         "city": {
+          "type": "string",
+          "maxLength": 64
+         },
+         "photo": {
+          "type": "string",
+          "maxLength": 350
+         },
+         "amenities": {
+          "type": "string",
+          "maxLength": 160
+         },
+         "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+         },
+         "rate": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 100000000
+         },
+         "gallery": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 3,
+          "items": {
+           "type": "string",
+           "maxLength": 350,
+           "minLength": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/mine": {
+   "post": {
+    "operationId": "mine",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Owned rooms with galleries and confirmed booking summary in paise. Unverified pay-at-property, sandbox captures and refunds are separate."
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/manage": {
+   "post": {
+    "operationId": "manage",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "paused",
+         "rate"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "paused": {
+          "type": "boolean"
+         },
+         "rate": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 100000000
+         },
+         "photo": {
+          "type": "string",
+          "maxLength": 350
+         },
+         "gallery": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 3,
+          "items": {
+           "type": "string",
+           "maxLength": 350,
+           "minLength": 1
+          }
+         },
+         "amenities": {
+          "type": "string",
+          "maxLength": 160
+         }
+        },
+        "dependentRequired": {
+         "photo": [
+          "gallery"
+         ],
+         "gallery": [
+          "photo"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/moderation": {
+   "post": {
+    "operationId": "moderation",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Operator only. Rooms with review revisions, pending ratings, events, all-time booking totals and up to 50 outstanding sandbox refunds."
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/moderate": {
+   "post": {
+    "operationId": "moderate",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "state"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "state": {
+          "type": "string",
+          "enum": [
+           "published",
+           "rejected"
+          ]
+         },
+         "revision": {
+          "type": "string",
+          "description": "Send the exact revision from moderation. Empty only on initial submission."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/order": {
+   "post": {
+    "operationId": "order",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/verify": {
+   "post": {
+    "operationId": "verify",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "payment",
+         "signature"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "payment": {
+          "type": "string"
+         },
+         "signature": {
+          "type": "string",
+          "writeOnly": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/login": {
+   "post": {
+    "operationId": "login",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "user",
+         "password",
+         "otp"
+        ],
+        "properties": {
+         "user": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string",
+          "writeOnly": true
+         },
+         "otp": {
+          "type": "string",
+          "writeOnly": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "token, user"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/enroll": {
+   "post": {
+    "operationId": "enroll",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/register": {
+   "post": {
+    "operationId": "register",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "user",
+         "password",
+         "otp",
+         "id"
+        ],
+        "properties": {
+         "user": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string",
+          "writeOnly": true
+         },
+         "otp": {
+          "type": "string",
+          "writeOnly": true
+         },
+         "id": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/logout": {
+   "post": {
+    "operationId": "logout",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/webhook": {
+   "post": {
+    "operationId": "webhook",
+    "security": [
+     {
+      "webhook": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Signed test event processed or ignored"
+     },
+     "403": {
+      "description": "Unverified"
+     }
+    }
+   }
+  },
+  "/api/v1/review": {
+   "post": {
+    "operationId": "review",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "state"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "state": {
+          "type": "string",
+          "enum": [
+           "published",
+           "rejected"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/complete": {
+   "post": {
+    "operationId": "complete",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/rate": {
+   "post": {
+    "operationId": "rate",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "stars"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "stars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/notifications": {
+   "post": {
+    "operationId": "notifications",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/reset": {
+   "post": {
+    "operationId": "reset",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "user": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+         },
+         "otp": {
+          "type": "string",
+          "pattern": "^[0-9]{6}$"
+         },
+         "recovery": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 43
+         }
+        },
+        "required": [
+         "user",
+         "password",
+         "otp",
+         "recovery"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "All existing sessions invalidated"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    },
+    "security": []
+   }
+  },
+  "/api/v1/recovery": {
+   "post": {
+    "operationId": "recovery",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "password": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+         },
+         "otp": {
+          "type": "string",
+          "pattern": "^[0-9]{6}$"
+         }
+        },
+        "required": [
+         "password",
+         "otp"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Single-use recovery code, replaces the previous one, valid 30 days"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/revoke": {
+   "post": {
+    "operationId": "revoke",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "All existing sessions invalidated"
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/inbox": {
+   "post": {
+    "operationId": "inbox",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Your handle, private nickname and up to 50 requests, open first."
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/profile": {
+   "post": {
+    "operationId": "profile",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "nickname": {
+          "type": "string",
+          "maxLength": 40
+         }
+        },
+        "required": [
+         "nickname"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Store a private name or clear it with an empty string."
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/contact": {
+   "post": {
+    "operationId": "contact",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "topic": {
+          "type": "string",
+          "enum": [
+           "account",
+           "booking",
+           "payment",
+           "deletion"
+          ]
+         },
+         "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+         }
+        },
+        "required": [
+         "topic",
+         "message"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Returns request id. Only one open request per topic. Deletion requires the exact message Request account deletion. No records are deleted."
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/withdraw": {
+   "post": {
+    "operationId": "withdraw",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Withdraw your own open request."
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/supportQueue": {
+   "post": {
+    "operationId": "supportQueue",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Operator only. Up to 50 unanswered items and 50 acknowledged deletion requests."
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/answer": {
+   "post": {
+    "operationId": "answer",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+         }
+        },
+        "required": [
+         "id",
+         "message"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Operator only. One private reply. Deletion requests remain open."
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/closures": {
+   "post": {
+    "operationId": "closures",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Host only. List current and future closed nights for this room."
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/block": {
+   "post": {
+    "operationId": "block",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "arrival": {
+          "type": "string",
+          "format": "date"
+         },
+         "departure": {
+          "type": "string",
+          "format": "date"
+         }
+        },
+        "required": [
+         "id",
+         "arrival",
+         "departure"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Host only. Block 1?30 nights with no active stays or holds, excluding departure."
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  },
+  "/api/v1/unblock": {
+   "post": {
+    "operationId": "unblock",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "arrival": {
+          "type": "string",
+          "format": "date"
+         },
+         "departure": {
+          "type": "string",
+          "format": "date"
+         }
+        },
+        "required": [
+         "id",
+         "arrival",
+         "departure"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Host only. Reopen previously blocked nights, excluding departure. Does not modify reservations."
+     },
+     "401": {
+      "description": "Authentication required"
+     },
+     "403": {
+      "description": "Denied"
+     },
+     "409": {
+      "description": "State or price conflict"
+     },
+     "422": {
+      "description": "Invalid input"
+     },
+     "429": {
+      "description": "Rate limit, see Retry-After"
+     }
+    }
+   }
+  }
+ }
+}

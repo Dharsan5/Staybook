@@ -1,0 +1,4 @@
+# Capacity gates
+Start with one process and one bounded database pool. Do not horizontally scale until session digests, setup challenges and attempt counters have shared atomic storage. A trusted proxy must remove client forwarding headers and enforce per-client quotas. Server currently keys IP limits by socket peer, so all clients behind a proxy share a bucket.
+ 
+Measure lock waits, expiry lag, authentication memory, search latency and connection counts first. Add cursor paging beyond the current 100-row private views, city indexes for measured search patterns, durable job leases, exponential backoff and gateway reconciliation pagination before expanding inventory. Consider Redis only for demonstrated shared rate, session or queue requirements. Prefer managed load balancing. Kubernetes, discovery, mesh, event streaming, standalone gateway, multiple databases and microservices add operating costs without current evidence.
